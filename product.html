@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="productDetails"></div>
+    <a href="cart.html">Go to Cart</a>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        async function fetchProduct() {
+            const res = await fetch(`/product/${id}`);
+            const p = await res.json();
+            document.getElementById('productDetails').innerHTML = `
+                <h2>${p.name}</h2>
+                <p>${p.description}</p>
+                <p>Price: ₹${p.price}</p>
+                <img src="${p.image}" width="200">
+                <button onclick="addToCart('${p._id}', '${p.name}', ${p.price})">Add to Cart</button>
+            `;
+        }
+
+        function addToCart(id, name, price) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.push({ id, name, price });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            alert("Added to cart!");
+        }
+
+        fetchProduct();
+    </script>
+</body>
+</html>
